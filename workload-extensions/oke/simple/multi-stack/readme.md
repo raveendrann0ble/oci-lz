@@ -39,6 +39,7 @@ The published quickstart creates one production OKE platform by default. Add pre
 **Key Features:**
 - **Automated Dependency Resolution**: Network resources (VCN, subnets, NSGs) are automatically linked to the OKE cluster using configuration keys using dependency exchange across stacks
 - **CIS-Compliant**: Uses the CIS-compliant OKE module from [terraform-oci-modules-workloads](https://github.com/oci-landing-zones/terraform-oci-modules-workloads/tree/main/cis-oke)
+- **Customer-Managed Encryption**: Uses the Vault and cluster encryption key owned by the existing Landing Zone
 - **OKE Network Modes**: Published JSON is VCN-native by default; config-driven generation can also emit an overlay network shape for Flannel-compatible clusters
 - **No Hub L7 Load Balancer**: The published OKE stack does not provision a hub-level OCI L7 Load Balancer; Kubernetes `Service` resources of type `LoadBalancer` create OCI load balancers through OKE
 - **Multi-Step Deployment**: Deploy the Hub E landing zone first, then deploy the OKE stack separately
@@ -47,7 +48,7 @@ The published quickstart creates one production OKE platform by default. Add pre
 
 ## **3. Configuration Files**
 
-The deployment uses four JSON configuration files:
+The deployment uses four JSON configuration files. The existing Landing Zone owns the Vault and encryption key referenced by the OKE configuration.
 
 | File | Purpose |
 | --- | --- |
@@ -58,7 +59,7 @@ The deployment uses four JSON configuration files:
 
 ### Additional Published Observability Outputs <!-- omit from toc -->
 
-The published surface includes companion JSONs with CIS-aligned observability settings. Multi-stack OKE is deployed on top of an existing landing zone, so the security baseline artifacts come from that existing landing-zone stack and are not repeated in this extension package.
+The published surface includes companion JSONs with CIS-aligned observability settings. Multi-stack OKE is deployed on top of an existing Landing Zone, so it does not repeat the security baseline or security resources owned by that Landing Zone.
 
 | File | Purpose |
 | --- | --- |
@@ -211,7 +212,8 @@ Edit `oke_workers.json`:
 
 - **Node Count**: Change `size` to scale worker nodes
 - **Instance Shape**: Modify `node_shape`, `ocpus`, `memory` for different compute resources
-- **Worker Image**: Update `node_config_details.image` after checking the supported OKE worker images for the target Kubernetes version
+- **Worker Image**: The default `9\\.[0-9]+` selector chooses a matching Oracle Linux 9 OKE image; update `node_config_details.image` after checking the supported images for the target Kubernetes version
+- **Encryption**: Worker boot volumes use the cluster's generated HSM key and have in-transit encryption enabled by default
 - **Boot Volume**: Adjust `boot_volume.size` for storage requirements
 - **SSH Access**: Update `default_ssh_public_key_path` with your SSH public key path
 - **Cloud-init**: Customize `cloud_init` for additional node configuration

@@ -124,11 +124,11 @@ local cidrs = import '../../../lib/cidrs.libsonnet';
         'config_params.worker_image must be a string';
       params.config_params.worker_image
     else
-      '8.10';
-	  local sn_key(suffix) =
-	    n.key('SN', key_segments + [suffix]);
-	  local rt_key(suffix) =
-	    n.key('RT', key_segments + [suffix]);
+      '9\\.[0-9]+';
+  local sn_key(suffix) =
+    n.key('SN', key_segments + [suffix]);
+  local rt_key(suffix) =
+    n.key('RT', key_segments + [suffix]);
   local checked_oke_name(label, value, max_len) =
     assert std.length(value) <= max_len :
       '%s must be %d characters or less: %s (%d)' % [label, max_len, value, std.length(value)];
@@ -141,6 +141,10 @@ local cidrs = import '../../../lib/cidrs.libsonnet';
     n.key('NDP', display_segments);
   local node_pool_name =
     checked_oke_name('OKE node pool name', n.display('ndp', display_segments), 32);
+  local vault_key =
+    n.key_global('VLT', ['SHARED', 'SECURITY']);
+  local kube_secret_key =
+    n.key('KEY', display_segments + ['KUBE', 'SECRETS']);
   {
     params: params,
     metadata: metadata,
@@ -172,6 +176,10 @@ local cidrs = import '../../../lib/cidrs.libsonnet';
     cluster_name: cluster_name,
     node_pool_key: node_pool_key,
     node_pool_name: node_pool_name,
+    vault_key: vault_key,
+    vault_name: n.display_global('vlt', ['shared', 'security']),
+    kube_secret_key: kube_secret_key,
+    kube_secret_key_name: n.display('key', display_segments + ['kube', 'secrets']),
     subnets: params.network.subnets,
 	    vcn_key: n.key('VCN', key_segments),
 	    sgw_key: n.key('SGW', key_segments),
